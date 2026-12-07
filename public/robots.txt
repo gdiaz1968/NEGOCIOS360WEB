@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://negocios360.com.ar/sitemap-index.xml
