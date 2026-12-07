@@ -1,0 +1,8 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { products } from '../../data/products.js';
+const projects = products.filter((product) => product.status === 'development');
+export function getStaticPaths() { return projects.map((project) => ({ params: { slug: project.slug }, props: { project } })); }
+const { project } = Astro.props;
+---
+<MainLayout title={`${project.name} | Proyectos NEGOCIOS360`} description={project.summary}><section class="section"><div class="container"><a href="/proyectos/">← Todos los proyectos</a><p class="eyebrow">PROYECTO NEGOCIOS360</p><h1>{project.name}</h1><p>{project.summary}</p><span class="status">{project.statusLabel}</span></div></section></MainLayout>
