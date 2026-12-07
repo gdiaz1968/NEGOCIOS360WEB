@@ -1,5 +1,5 @@
 export const products = [
-  { id: 'rotiseria360', name: 'ROTISERIA360', slug: 'rotiseria360', category: 'Software gastronómico', summary: 'Herramientas de gestión para organizar costos y operaciones de una rotisería.', status: 'development', statusLabel: 'En desarrollo', featured: true },
+  { id: 'rotiseria360', name: 'ROTISERIA360', slug: 'rotiseria360', category: 'Software gastronómico', summary: 'Gestión de costos implementada en una experiencia inicial; la versión integral con comandas y ventas continúa en desarrollo.', status: 'development', statusLabel: 'En desarrollo', featured: true },
   { id: 'turnero360', name: 'TURNERO360', slug: 'turnero360', category: 'Turnos y reservas', summary: 'Gestión digital de turnos, reservas y atención de clientes.', status: 'development', statusLabel: 'En desarrollo', featured: true },
   { id: 'gomeria360', name: 'GOMERIA360', slug: 'gomeria360', category: 'Gestión de talleres', summary: 'Organización de trabajos y operaciones para gomerías.', status: 'development', statusLabel: 'En desarrollo', featured: true },
   { id: 'almacen360', name: 'ALMACEN360', slug: 'almacen360', category: 'Gestión comercial', summary: 'Concepto de software para la administración de almacenes.', status: 'planned', statusLabel: 'En planificación', featured: false },
