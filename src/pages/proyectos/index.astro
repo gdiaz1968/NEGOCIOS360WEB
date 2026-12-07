@@ -1,0 +1,6 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { products } from '../../data/products.js';
+const projects=products.filter((product)=>product.status==='development');
+---
+<MainLayout title="Proyectos | NEGOCIOS360"><section class="section"><div class="container"><span class="eyebrow">PROYECTOS</span><h1>Ideas que se convierten en soluciones.</h1><div class="cards">{projects.map((project)=><article class="card"><h2>{project.name}</h2><p>{project.summary}</p><span class="status">{project.statusLabel}</span></article>)}</div></div></section></MainLayout>
