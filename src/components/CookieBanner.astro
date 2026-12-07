@@ -1,0 +1,123 @@
+<aside id="cookie-banner" class="cookie-banner" hidden aria-labelledby="cookie-title" aria-describedby="cookie-description">
+  <div class="cookie-banner__content">
+    <div class="cookie-banner__copy">
+      <p class="cookie-banner__eyebrow">PRIVACIDAD Y PREFERENCIAS</p>
+      <h2 id="cookie-title">Tu privacidad importa</h2>
+      <p id="cookie-description">Este sitio no utiliza actualmente cookies de analítica ni publicidad. Guardamos tu elección de preferencias en este navegador. Podés consultar nuestra <a href="/privacidad/">Política de privacidad</a> y la <a href="/cookies/">Política de cookies</a>.</p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="cookie-button cookie-button--secondary" data-consent="reject">Rechazar opcionales</button>
+      <button type="button" class="cookie-button cookie-button--secondary" data-consent="configure">Configurar</button>
+      <button type="button" class="cookie-button cookie-button--primary" data-consent="accept">Aceptar todas</button>
+    </div>
+  </div>
+  <section id="cookie-preferences" class="cookie-preferences" hidden aria-labelledby="cookie-preferences-title">
+    <h3 id="cookie-preferences-title">Configurar preferencias</h3>
+    <p>Actualmente no hay herramientas analíticas ni publicitarias instaladas. Estas opciones permiten registrar tu preferencia; cualquier nueva herramienta se informará antes de activarse.</p>
+    <div class="cookie-preference">
+      <div><strong>Almacenamiento de preferencias</strong><small>Necesario para recordar tu elección en este navegador.</small></div>
+      <span class="cookie-always-on">Siempre activo</span>
+    </div>
+    <label class="cookie-preference" for="consent-analytics">
+      <span><strong>Analíticas</strong><small>Medición estadística de visitas y uso del sitio, si se incorpora en el futuro.</small></span>
+      <input id="consent-analytics" type="checkbox" />
+    </label>
+    <label class="cookie-preference" for="consent-marketing">
+      <span><strong>Publicidad y marketing</strong><small>Medición o personalización publicitaria, si se incorpora en el futuro.</small></span>
+      <input id="consent-marketing" type="checkbox" />
+    </label>
+    <div class="cookie-preferences__actions">
+      <button type="button" class="cookie-button cookie-button--secondary" data-consent="back">Volver</button>
+      <button type="button" class="cookie-button cookie-button--primary" data-consent="save">Guardar preferencias</button>
+    </div>
+  </section>
+</aside>
+
+<script>
+  const STORAGE_KEY = 'negocios360-privacy-preferences';
+  const POLICY_VERSION = '1.0';
+  const banner = document.querySelector('#cookie-banner');
+  const preferences = document.querySelector('#cookie-preferences');
+  const analytics = document.querySelector('#consent-analytics');
+  const marketing = document.querySelector('#consent-marketing');
+
+  function readConsent() {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY);
+      return value ? JSON.parse(value) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveConsent(analyticsAllowed, marketingAllowed) {
+    const consent = {
+      version: POLICY_VERSION,
+      analytics: Boolean(analyticsAllowed),
+      marketing: Boolean(marketingAllowed),
+      savedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+    } catch {
+      // Si el navegador bloquea el almacenamiento, la elección no se persiste.
+    }
+
+    banner.hidden = true;
+    preferences.hidden = true;
+    window.dispatchEvent(new CustomEvent('negocios360:consent-updated', { detail: consent }));
+  }
+
+  function openPreferences() {
+    const current = readConsent();
+    analytics.checked = Boolean(current?.analytics);
+    marketing.checked = Boolean(current?.marketing);
+    preferences.hidden = false;
+  }
+
+  if (banner && !readConsent()) banner.hidden = false;
+
+  banner?.addEventListener('click', (event) => {
+    const action = event.target.closest('[data-consent]')?.dataset.consent;
+    if (!action) return;
+
+    if (action === 'accept') saveConsent(true, true);
+    if (action === 'reject') saveConsent(false, false);
+    if (action === 'configure') openPreferences();
+    if (action === 'back') preferences.hidden = true;
+    if (action === 'save') saveConsent(analytics.checked, marketing.checked);
+  });
+
+  document.querySelectorAll('[data-open-cookie-settings]').forEach((element) => {
+    element.addEventListener('click', (event) => {
+      event.preventDefault();
+      banner.hidden = false;
+      openPreferences();
+    });
+  });
+</script>
+
+<style>
+  .cookie-banner{position:fixed;z-index:1000;inset:auto 18px 18px;max-width:1080px;margin-inline:auto;padding:24px;background:#fff;border:1px solid #dbe2ea;border-radius:16px;box-shadow:0 18px 60px #0f172a26;color:#111827}
+  .cookie-banner[hidden],.cookie-preferences[hidden]{display:none}
+  .cookie-banner__content{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+  .cookie-banner__eyebrow{margin:0 0 6px;color:#1769aa;font-size:.7rem;font-weight:800;letter-spacing:.12em}
+  .cookie-banner h2,.cookie-preferences h3{margin:0 0 8px;font-size:1.2rem;line-height:1.3}
+  .cookie-banner__copy>p:last-child,.cookie-preferences>p{max-width:650px;margin:0;color:#475569;font-size:.9rem}
+  .cookie-banner a{color:#1769aa;text-decoration:underline;text-underline-offset:3px}
+  .cookie-banner__actions,.cookie-preferences__actions{display:flex;flex-wrap:wrap;gap:8px}
+  .cookie-button{min-height:42px;padding:9px 13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2937;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+  .cookie-button:focus-visible,.cookie-banner input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+  .cookie-button--primary{border-color:#1769aa;background:#1769aa;color:#fff}
+  .cookie-button:hover{filter:brightness(.96)}
+  .cookie-preferences{margin-top:20px;padding-top:18px;border-top:1px solid #e5e7eb}
+  .cookie-preferences>p{margin-bottom:14px}
+  .cookie-preference{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #eef2f7}
+  .cookie-preference span{display:grid;gap:2px}
+  .cookie-preference small{color:#64748b;font-size:.82rem}
+  .cookie-preference input{width:20px;height:20px;accent-color:#1769aa}
+  .cookie-always-on{color:#475569;font-size:.8rem;font-weight:700}
+  .cookie-preferences__actions{justify-content:flex-end;margin-top:14px}
+  @media(max-width:760px){.cookie-banner{inset:auto 10px 10px;padding:18px}.cookie-banner__content{display:block}.cookie-banner__actions{margin-top:16px}.cookie-button{flex:1}.cookie-banner__actions .cookie-button--primary{flex-basis:100%}}
+</style>
