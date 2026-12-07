@@ -1,0 +1,7 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { company } from '../data/company.js';
+const number=company.whatsappNumber.replace(/\\D/g,'');
+const url=number ? `https://wa.me/${number}?text=${encodeURIComponent(company.whatsappMessage)}` : null;
+---
+<MainLayout title="Contacto | NEGOCIOS360"><section class="section"><div class="container"><span class="eyebrow">CONTACTO</span><h1>Contanos qué necesitás resolver.</h1><p>Podemos analizar tu necesidad y evaluar una solución tecnológica para tu negocio.</p>{url ? <a class="button" href={url} target="_blank" rel="noopener noreferrer">Contactar por WhatsApp</a> : <p>El canal comercial de WhatsApp se habilitará cuando se configure el número oficial de NEGOCIOS360.</p>}</div></section></MainLayout>
