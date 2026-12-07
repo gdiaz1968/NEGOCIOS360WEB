@@ -1,0 +1,7 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { products } from '../../data/products.js';
+export function getStaticPaths(){return products.map((product)=>({params:{slug:product.slug},props:{product}}));}
+const {product}=Astro.props;
+---
+<MainLayout title={`${product.name} | NEGOCIOS360`} description={product.summary}><section class="section"><div class="container"><a href="/soluciones/">← Todas las soluciones</a><p class="eyebrow">{product.category}</p><h1>{product.name}</h1><span class="status">{product.statusLabel}</span><p>{product.summary}</p></div></section></MainLayout>
