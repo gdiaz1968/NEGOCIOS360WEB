@@ -36,67 +36,73 @@
 <script>
   const STORAGE_KEY = 'negocios360-privacy-preferences';
   const POLICY_VERSION = '1.0';
-  const banner = document.querySelector('#cookie-banner');
-  const preferences = document.querySelector('#cookie-preferences');
-  const analytics = document.querySelector('#consent-analytics');
-  const marketing = document.querySelector('#consent-marketing');
 
-  function readConsent() {
-    try {
-      const value = localStorage.getItem(STORAGE_KEY);
-      const saved = value ? JSON.parse(value) : null;
-      return saved?.version === POLICY_VERSION ? saved : null;
-    } catch {
-      return null;
-    }
-  }
+  const banner = document.querySelector<HTMLElement>('#cookie-banner');
+  const preferences = document.querySelector<HTMLElement>('#cookie-preferences');
+  const analytics = document.querySelector<HTMLInputElement>('#consent-analytics');
+  const marketing = document.querySelector<HTMLInputElement>('#consent-marketing');
 
-  function saveConsent(analyticsAllowed, marketingAllowed) {
-    const consent = {
-      version: POLICY_VERSION,
-      analytics: Boolean(analyticsAllowed),
-      marketing: Boolean(marketingAllowed),
-      savedAt: new Date().toISOString()
-    };
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
-    } catch {
-      // Si el navegador bloquea el almacenamiento, la elección no se persiste.
+  // Evita ejecutar el controlador si falta algún elemento requerido del componente.
+  if (banner && preferences && analytics && marketing) {
+    function readConsent() {
+      try {
+        const value = localStorage.getItem(STORAGE_KEY);
+        const saved = value ? JSON.parse(value) : null;
+        return saved?.version === POLICY_VERSION ? saved : null;
+      } catch {
+        return null;
+      }
     }
 
-    banner.hidden = true;
-    preferences.hidden = true;
-    window.dispatchEvent(new CustomEvent('negocios360:consent-updated', { detail: consent }));
-  }
+    function saveConsent(analyticsAllowed: boolean, marketingAllowed: boolean): void {
+      const consent = {
+        version: POLICY_VERSION,
+        analytics: analyticsAllowed,
+        marketing: marketingAllowed,
+        savedAt: new Date().toISOString()
+      };
 
-  function openPreferences() {
-    const current = readConsent();
-    analytics.checked = Boolean(current?.analytics);
-    marketing.checked = Boolean(current?.marketing);
-    preferences.hidden = false;
-  }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+      } catch {
+        // Si el navegador bloquea el almacenamiento, la elección no se persiste.
+      }
 
-  if (banner && !readConsent()) banner.hidden = false;
+      banner.hidden = true;
+      preferences.hidden = true;
+      window.dispatchEvent(new CustomEvent('negocios360:consent-updated', { detail: consent }));
+    }
 
-  banner?.addEventListener('click', (event) => {
-    const action = event.target.closest('[data-consent]')?.dataset.consent;
-    if (!action) return;
+    function openPreferences(): void {
+      const current = readConsent();
+      analytics.checked = Boolean(current?.analytics);
+      marketing.checked = Boolean(current?.marketing);
+      preferences.hidden = false;
+    }
 
-    if (action === 'accept') saveConsent(true, true);
-    if (action === 'reject') saveConsent(false, false);
-    if (action === 'configure') openPreferences();
-    if (action === 'back') preferences.hidden = true;
-    if (action === 'save') saveConsent(analytics.checked, marketing.checked);
-  });
+    if (!readConsent()) banner.hidden = false;
 
-  document.querySelectorAll('[data-open-cookie-settings]').forEach((element) => {
-    element.addEventListener('click', (event) => {
-      event.preventDefault();
-      banner.hidden = false;
-      openPreferences();
+    banner.addEventListener('click', (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+
+      const action = event.target.closest<HTMLElement>('[data-consent]')?.dataset.consent;
+      if (!action) return;
+
+      if (action === 'accept') saveConsent(true, true);
+      if (action === 'reject') saveConsent(false, false);
+      if (action === 'configure') openPreferences();
+      if (action === 'back') preferences.hidden = true;
+      if (action === 'save') saveConsent(analytics.checked, marketing.checked);
     });
-  });
+
+    document.querySelectorAll<HTMLElement>('[data-open-cookie-settings]').forEach((element) => {
+      element.addEventListener('click', (event: MouseEvent) => {
+        event.preventDefault();
+        banner.hidden = false;
+        openPreferences();
+      });
+    });
+  }
 </script>
 
 <style>
